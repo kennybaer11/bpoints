@@ -126,6 +126,37 @@ def pick(cur, link_rows: list[dict], games: dict[str, list[dict]]) -> list[tuple
     return out
 
 
+def read_games(picked: list[tuple]) -> int | None:
+    """Stage 2: read these games' pages (a credit each) and store their lines.
+    picked: (league, game link, our game with its tipoff, swapped). The number
+    of games stored, None when the job failed. recheck.py calls it too."""
+    games_id = ws.ensure_sitemap(GAMES_SITEMAP)
+    job = ws.wait_for(ws.start_job(games_id, [link for _, link, _, _ in picked]))
+    scraped = datetime.now(timezone.utc)
+    if job.get("status") != "finished":
+        log.error("stage 2 job %s: %s", job.get("id"), job.get("status"))
+        return None
+    by_url = defaultdict(list)
+    for r in ws.job_rows(job["id"]):
+        by_url[ci.match_id(r.get("web-scraper-start-url") or r.get("web_scraper_start_url") or "")].append(r)
+    out = []
+    for lg, link, g, swapped in picked:
+        ev = ci.match_id(link)
+        recs = by_url.get(ev, [])
+        first = next((r for r in recs if r.get("home") and r.get("away")), None)
+        if not first:
+            log.warning("no page read for %s", link)
+            continue
+        t1, t2 = first["home"].strip(), first["away"].strip()
+        e = {"event_id": ev, "kickoff": g["tipoff"], "league": lg, "our_league": lg,
+             "team1": t1, "team2": t2, "url": ci.site_path(link)}
+        rows = ci.market_lines(recs, t1, t2)
+        out.append((e, rows))
+        log.info("  %s - %s: %d lines", t1, t2, len(rows))
+    ci.store(out, scraped)
+    return sum(1 for _, r in out if r)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Chance's points lines via webscraper.io.")
     ap.add_argument("--hours", type=float, default=12, help="games tipping off within this many hours")
@@ -185,31 +216,8 @@ def main():
     if args.links_only or not picked:
         return 0
     picked = sorted(picked, key=lambda x: x[2]["tipoff"])[:args.max_games]
-
-    games_id = ws.ensure_sitemap(GAMES_SITEMAP)
-    job = ws.wait_for(ws.start_job(games_id, [link for _, link, _, _ in picked]))
-    scraped = datetime.now(timezone.utc)
-    if job.get("status") != "finished":
-        log.error("stage 2 job %s: %s", job.get("id"), job.get("status"))
+    if read_games(picked) is None:
         return 1
-    by_url = defaultdict(list)
-    for r in ws.job_rows(job["id"]):
-        by_url[ci.match_id(r.get("web-scraper-start-url") or r.get("web_scraper_start_url") or "")].append(r)
-    out = []
-    for lg, link, g, swapped in picked:
-        ev = ci.match_id(link)
-        recs = by_url.get(ev, [])
-        first = next((r for r in recs if r.get("home") and r.get("away")), None)
-        if not first:
-            log.warning("no page read for %s", link)
-            continue
-        t1, t2 = first["home"].strip(), first["away"].strip()
-        e = {"event_id": ev, "kickoff": g["tipoff"], "league": lg, "our_league": lg,
-             "team1": t1, "team2": t2, "url": ci.site_path(link)}
-        rows = ci.market_lines(recs, t1, t2)
-        out.append((e, rows))
-        log.info("  %s - %s: %d lines", t1, t2, len(rows))
-    ci.store(out, scraped)
     log.info("credits left: %s", ws.credits_left())
     return 0
 

@@ -94,8 +94,17 @@ python odds.py              # Betano's points lines for games still to start -> 
 python price.py --store     # the price on every line -> bpoints.priced (pairs games with results)
 python advice.py            # the tips -> bpoints.advice, betken.cz/basketball
 python settle.py            # settle lines and tips once the game is final
-python notify.py            # Telegram: new and changed tips (same bot as tennis and CS2)
+python recheck.py           # a Chance/Fortuna tip on a price over an hour old: read its game again
+python notify.py            # Telegram: each tip once, at +8% value or more (same bot as tennis and CS2)
 ```
+
+Telegram only announces a tip on a price read in the last hour. Chance and
+Fortuna are read twice a day, so a tip that appears hours later - DraftKings'
+line moved, and the old price looks like value - is read again first
+(`recheck.py`, a webscraper.io credit a game, at most 10 a run) and announced
+only if it still clears +8% at the price the bookmaker shows now. On 28 Nov
+2026 Chance's 2.29 on Bulls under 115.5, read at 15:04 and tipped at 20:34,
+was 1.85 by the time it was read again.
 
 Tip rules (`advice.py`): the model's chance blended 3:1 with Betano's own
 (margin out), +6% value or more, odds 1.40-3.50, a price on both sides of the

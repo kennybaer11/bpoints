@@ -34,6 +34,13 @@ SITE = "https://betken.cz/basketball"
 # at 6-8% won 10 of 26 (the odds implied 12.9), those above won 38 of 69 (31.7).
 # The others are still tips on the site.
 ANNOUNCE_EDGE = 0.08
+# Only a tip on a price read in the last hour: Chance and Fortuna are read twice
+# a day, and a tip that appears hours later (DraftKings' line moved) is on a
+# price the bookmaker has usually moved off too. recheck.py reads such a game
+# again first; Betano and SazkaBet are read on every run.
+PRICE_IS_FRESH = """EXISTS (SELECT 1 FROM bpoints.bk_event e
+                     WHERE (e.bookmaker, e.event_id) = (advice.bookmaker, advice.event_id)
+                       AND e.last_seen > now() - interval '1 hour')"""
 BOOKS = {"betano": "Betano", "chance": "Chance", "sazka": "SazkaBet", "fortuna": "Fortuna"}
 MARKETS = {"total": "total points", "team_total": "team points"}
 
@@ -163,7 +170,7 @@ def main():
 
     from bpoints import db
     conn = db.connect()
-    fresh = fetch(conn, f"told_at IS NULL AND backed AND edge >= {ANNOUNCE_EDGE}")
+    fresh = fetch(conn, f"told_at IS NULL AND backed AND edge >= {ANNOUNCE_EDGE} AND {PRICE_IS_FRESH}")
     if not fresh:
         log.info("No new basketball tip.")
         return 0

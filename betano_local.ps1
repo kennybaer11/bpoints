@@ -29,4 +29,5 @@ if ($LASTEXITCODE -ne 0) { Write-Host "!! odds.py exited $LASTEXITCODE - stoppin
 if ($LASTEXITCODE -ne 0) { Write-Host "!! sazka_odds.py exited $LASTEXITCODE - going on without SazkaBet" }
 & $py price.py --store --top 0
 & $py advice.py
+& $py recheck.py      # a Chance/Fortuna tip on an old price: read its game again first
 & $py notify.py
