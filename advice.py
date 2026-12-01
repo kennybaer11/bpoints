@@ -51,7 +51,7 @@ NO_FT_LEAGUES = ["ncaam"]
 # Pinnacle's or the European books' median (The Odds API). Lines centred on the
 # bookmaker's own ladder are priced and settled (the admin page) but not tipped.
 LEAGUES = ["nba", "ncaam", "wnba",   # ncaaw once its spread is calibrated
-           "euroleague"]             # centred on The Odds API's line (oddsapi_lines.py)
+           "euroleague", "nbl"]      # centred on The Odds API's line (oddsapi_lines.py)
 SHARP_CENTRES = ["draftkings", "oddsapi"]
 
 

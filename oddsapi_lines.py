@@ -6,9 +6,11 @@ these games on it and advice.py may tip them.
     python oddsapi_lines.py --dry-run    # print what would be written
     python oddsapi_lines.py              # write it
 
-A call costs 2 credits of a 500-a-month free plan, so it is made only when a
-game of ours starts within --hours (36) and the last call is --min-gap-hours (4)
-old; and never with fewer than --min-credits (40) left.
+A call costs 2 credits of a 500-a-month free plan, shared by the leagues, so
+it is made only when a game of ours starts within --hours (36) and the
+league's last call is --min-gap-hours (4) old - 8 for the NBL (MIN_GAP): about
+250 credits a month for the EuroLeague, 150 for the NBL; and never with fewer
+than --min-credits (40) left.
 """
 
 import argparse
@@ -23,6 +25,7 @@ from bpoints import db, names, oddsapi
 
 log = logging.getLogger("oddsapi")
 STAMP = Path(__file__).resolve().parent / "cache" / "oddsapi"
+MIN_GAP = {"nbl": 8}         # hours between calls, where not --min-gap-hours
 
 
 def main():
@@ -44,7 +47,7 @@ def main():
             last, left_before = float(last), int(left_before)
         except (OSError, ValueError):
             last, left_before = 0.0, None
-        if not args.force and time.time() - last < args.min_gap_hours * 3600:
+        if not args.force and time.time() - last < MIN_GAP.get(league, args.min_gap_hours) * 3600:
             log.info("%s: last call %.1f h ago - skipped", league, (time.time() - last) / 3600)
             continue
         if left_before is not None and left_before < args.min_credits:

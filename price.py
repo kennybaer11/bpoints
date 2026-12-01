@@ -60,7 +60,11 @@ H1_SD_TEAM = {"nba": 0.72, "ncaam": 0.68, "wnba": 0.67}
 # was 1/0.89 of the spread on first-half team totals (494 games), and the
 # best-scoring spread 1.10-1.15 of it on full games (~550). NBA's full games
 # fit (0.85-0.9); its first halves read 1.15 but on 25-76 games, so not yet.
-SD_WIDEN = {"ncaam": 1.10}
+# The NBL has no closing line to calibrate on: walk-forward over 455 games
+# (2023-26) the model missed totals by 1.26 of its own spread (team points
+# 1.19, first halves 1.12), against 1.09 in the NBA, where a sharp line misses
+# about 7% less than the model. So around Pinnacle's line ~1.15 is expected.
+SD_WIDEN = {"ncaam": 1.10, "nbl": 1.15}
 H1_SHARE = {"nba": 0.505, "wnba": 0.50, "ncaam": 0.475, "ncaaw": 0.49, "euroleague": 0.50,
             "eurocup": 0.50, "acb": 0.484, "nbl": 0.511, "lba": 0.49}   # acb, nbl: measured, 2023-26
 

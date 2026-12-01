@@ -1,5 +1,5 @@
-"""The Odds API (the-odds-api.com): the market's line for the European games,
-where DraftKings (ESPN) has none.
+"""The Odds API (the-odds-api.com): the market's line for the EuroLeague and
+Australia's NBL, where DraftKings (ESPN) has none.
 
     GET /v4/sports/basketball_euroleague/odds?regions=eu&markets=totals,spreads
 
@@ -25,7 +25,11 @@ from dotenv import dotenv_values
 log = logging.getLogger(__name__)
 
 API = "https://api.the-odds-api.com/v4"
-SPORTS = {"euroleague": "basketball_euroleague"}
+SPORTS = {"euroleague": "basketball_euroleague", "nbl": "basketball_nbl"}
+# The NBL from the Australian books (Sportsbet, TAB, TABtouch, PlayUp, PointsBet,
+# Unibet - all six on every game, 1 Dec 2026): the European region has only
+# Betsson and Coolbet there, and no Pinnacle.
+REGIONS = {"euroleague": "eu", "nbl": "au"}
 POSESSION_ENV = Path(os.getenv("POSESSION_ENV", r"C:\Users\kenny\posession\scraper\.env"))
 SHARP = "pinnacle"
 
@@ -73,7 +77,7 @@ def games(league: str) -> tuple[list[dict], int | None]:
     the home team's handicap (negative when it is favoured), and where they
     came from; plus the credits left."""
     data, left = _get(f"/sports/{SPORTS[league]}/odds",
-                      {"regions": "eu", "markets": "totals,spreads", "oddsFormat": "decimal"})
+                      {"regions": REGIONS[league], "markets": "totals,spreads", "oddsFormat": "decimal"})
     out = []
     for e in data or []:
         totals, spreads = {}, {}

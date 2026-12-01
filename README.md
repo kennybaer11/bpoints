@@ -38,13 +38,13 @@ off, at prices near evens. That is what most tips are. Whether enough of it
 is left after Betano's margin is what the settled record (betken.cz) will
 show.
 
-The European leagues (EuroLeague, EuroCup, Liga Endesa, Italy's Serie A) have no sharper line to centre
+The EuroCup, Liga Endesa and Italy's Serie A have no sharper line to centre
 on: their lines are priced around Betano's own centre and settled, but not
-tipped.
+tipped. The EuroLeague and Australia's NBL are centred on The Odds API (below).
 
 ## Data
 
-- **ESPN** (`bpoints/espn.py`): NBA, WNBA, NCAA men and women and the Australian NBL (no DraftKings line there, so it is priced around Betano's centre and not tipped) - every game
+- **ESPN** (`bpoints/espn.py`): NBA, WNBA, NCAA men and women and the Australian NBL (no DraftKings line there; its centre is The Odds API's) - every game
   with the score by period, the box score (possessions) and DraftKings' line
   (the summary's pick centre from 2026-27, ESPN's odds feed before that).
 - **EuroLeague's own API** (`bpoints/euroleague.py`): EuroLeague and EuroCup,
@@ -119,7 +119,7 @@ spread allowed.
 Totals include overtime, as Betano settles them; a whole-number line that
 lands exactly is void.
 
-## The EuroLeague's centre: The Odds API
+## The EuroLeague's and the NBL's centre: The Odds API
 
 DraftKings has no European lines, and a centre on Betano's own ladder leaves no
 room for a tip. `oddsapi_lines.py` reads the EuroLeague's totals and handicaps
@@ -127,9 +127,19 @@ from The Odds API (`bpoints/oddsapi.py`, region `eu`): Pinnacle's line when it
 is there, else the median of the European books. It writes them to
 `bpoints.game` (`close_total`, `close_spread`, `close_from = 'oddsapi'`), the
 slot DraftKings fills for the American games, so the EuroLeague is priced and
-tipped on the same rules. The key is `ODDS_API_KEY` in posession's `.env`. A
-call costs 2 of the free plan's 500 credits a month, so it runs on the server
-only, at most every 4 hours and only with a game in the next 36.
+tipped on the same rules. The NBL is read from the Australian region instead
+(`oddsapi.REGIONS`): the median of Sportsbet, TAB, TABtouch, PlayUp, PointsBet
+and Unibet - in the European region it has only Betsson and Coolbet, and
+Pinnacle nowhere. Its spread is widened 15% (`price.SD_WIDEN`): with no closing
+line to calibrate on, walk-forward over 455 games the model missed totals by
+1.26 of its spread, against 1.09 in the NBA. On the first day (1 Dec 2026)
+Betano's NBL totals sat within a point of the Australian median, and no line
+reached +6%. The Chinese CBA is not on The Odds API, so not here.
+
+The key is `ODDS_API_KEY` in posession's `.env`. A call costs 2 of the free
+plan's 500 credits a month, shared by the two leagues, so it runs on the
+server only, with a game in the next 36 hours: at most every 4 hours for the
+EuroLeague (about 250 credits a month), every 8 for the NBL (about 150).
 
 ## Fortuna
 
