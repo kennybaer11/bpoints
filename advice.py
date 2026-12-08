@@ -46,11 +46,11 @@ PERIODS = ["ft", "h1"]
 # so an NCAA full-game "edge" is noise. Its full-game tips: 4 won of 13.
 # NBA full games are where the model does beat Betano (64-86 games), so their
 # overs are back (off 26 Nov 2026 on 1 won of 6).
-NO_FT_LEAGUES = ["ncaam"]
+NO_FT_LEAGUES = ["ncaam", "ncaaw"]   # ncaaw: full games lost ~10u on ~44 (price.py)
 # Only where the centre is a sharp line - DraftKings' (ESPN), or for the EuroLeague
 # Pinnacle's or the European books' median (The Odds API). Lines centred on the
 # bookmaker's own ladder are priced and settled (the admin page) but not tipped.
-LEAGUES = ["nba", "ncaam", "wnba",   # ncaaw once its spread is calibrated
+LEAGUES = ["nba", "ncaam", "ncaaw", "wnba",   # ncaaw: first halves, games with a DraftKings line
            "euroleague", "nbl"]      # centred on The Odds API's line (oddsapi_lines.py)
 SHARP_CENTRES = ["draftkings", "oddsapi"]
 

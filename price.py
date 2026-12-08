@@ -46,14 +46,14 @@ W = {"nba": 0.0, "wnba": 0.0, "ncaam": 0.10, "ncaaw": 0.25, "euroleague": 0.15,
 # A first half's spread as a share of the whole game's: NBA 11.9 / 17.8 around
 # the close (calibrate.py), a little under the sqrt(1/2) that halving the
 # scoring alone would give - the end of a game adds variance (fouling, garbage time).
-H1_SD = {"nba": 0.67, "ncaam": 0.60, "wnba": 0.60}
+H1_SD = {"nba": 0.67, "ncaam": 0.60, "wnba": 0.60, "ncaaw": 0.63}
 # One team's first half spreads relatively wider than the total's - the two
 # teams' halves partly cancel in the total. Measured the same way against
 # DraftKings' close (team expected = (total -+ spread) / 2): NCAA 0.678 over
 # 12,446 games, NBA 0.721 over 4,493, WNBA 0.668 over 359. Pricing team halves
 # with the total's ratio made the model 7-12% too sure of them, so their edges
 # were overstated (NCAA team-half tips: 12 won from 24 against 14.7 expected).
-H1_SD_TEAM = {"nba": 0.72, "ncaam": 0.68, "wnba": 0.67}
+H1_SD_TEAM = {"nba": 0.72, "ncaam": 0.68, "wnba": 0.67, "ncaaw": 0.69}
 # The spread at pricing time, on top of the calibrated one. NCAA lines are
 # priced hours before the close the spread was calibrated on, and missed by
 # more than it allowed: on Betano's settled lines to 27 Nov 2026 the RMS miss
@@ -64,9 +64,14 @@ H1_SD_TEAM = {"nba": 0.72, "ncaam": 0.68, "wnba": 0.67}
 # (2023-26) the model missed totals by 1.26 of its own spread (team points
 # 1.19, first halves 1.12), against 1.09 in the NBA, where a sharp line misses
 # about 7% less than the model. So around Pinnacle's line ~1.15 is expected.
-SD_WIDEN = {"ncaam": 1.10, "nbl": 1.15}
-H1_SHARE = {"nba": 0.505, "wnba": 0.50, "ncaam": 0.475, "ncaaw": 0.49, "euroleague": 0.50,
-            "eurocup": 0.50, "acb": 0.484, "nbl": 0.511, "lba": 0.49}   # acb, nbl: measured, 2023-26
+# NCAA women, with the spread above calibrated: on Betano's settled lines
+# (66 games, 22 Nov-7 Dec 2026) results still missed by 1.17 (first-half
+# totals) to 1.30 (team points) of it - priced hours before the close, like
+# the men's, and a thinner market. First-half tips there: +3.5 to +6.8u on
+# 43-53 at widenings 1.0-1.3; full-game ones lost ~10u, so none (advice.py).
+SD_WIDEN = {"ncaam": 1.10, "nbl": 1.15, "ncaaw": 1.25}
+H1_SHARE = {"nba": 0.505, "wnba": 0.50, "ncaam": 0.475, "ncaaw": 0.48, "euroleague": 0.50,
+            "eurocup": 0.50, "acb": 0.484, "nbl": 0.511, "lba": 0.49}   # acb, nbl: measured, 2023-26; ncaaw 0.477 over 2,263
 
 
 def replay(cur, league: str) -> State:
