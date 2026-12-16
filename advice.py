@@ -50,7 +50,10 @@ NO_FT_LEAGUES = ["ncaam", "ncaaw"]   # ncaaw: full games lost ~10u on ~44 (price
 # Only where the centre is a sharp line - DraftKings' (ESPN), or for the EuroLeague
 # Pinnacle's or the European books' median (The Odds API). Lines centred on the
 # bookmaker's own ladder are priced and settled (the admin page) but not tipped.
-LEAGUES = ["nba", "ncaam", "ncaaw", "wnba",   # ncaaw: first halves, games with a DraftKings line
+# NCAA women: off 16 Dec 2026. On 1,368 settled lines its chances scored worse
+# than Betano's own no-vig ones (log loss 0.709 vs 0.692) and its tips went 4 of 11;
+# still priced, so it can be judged again.
+LEAGUES = ["nba", "ncaam", "wnba",
            "euroleague", "nbl"]      # centred on The Odds API's line (oddsapi_lines.py)
 SHARP_CENTRES = ["draftkings", "oddsapi"]
 

@@ -149,6 +149,16 @@ def mark_told(conn, rows):
                                                        ELSE first_rating END
                              WHERE (bookmaker, event_id, slot) = (%s, %s, %s)""",
                         (r["bookmaker"], r["event_id"], r["slot"]))
+            # The sharp centre the tip was priced on, kept to compare with its close.
+            cur.execute("""UPDATE bpoints.advice a
+                              SET first_mu = p.mu, first_sd = p.sd, first_centre = p.centre_from
+                             FROM bpoints.priced p
+                            WHERE (a.bookmaker, a.event_id, a.slot) = (%s, %s, %s)
+                              AND a.first_mu IS NULL
+                              AND (p.bookmaker, p.event_id, p.market, p.period, p.team, p.side, p.line)
+                                = (a.bookmaker, a.event_id, a.first_market, a.first_period,
+                                   a.first_team, a.first_side, a.first_line)""",
+                        (r["bookmaker"], r["event_id"], r["slot"]))
     conn.commit()
 
 

@@ -165,6 +165,13 @@ ALTER TABLE bpoints.advice ADD COLUMN IF NOT EXISTS first_odds   NUMERIC;
 ALTER TABLE bpoints.advice ADD COLUMN IF NOT EXISTS first_rating SMALLINT;
 ALTER TABLE bpoints.advice ADD COLUMN IF NOT EXISTS first_result TEXT;      -- won | lost | void
 ALTER TABLE bpoints.advice ADD COLUMN IF NOT EXISTS first_actual INTEGER;
+-- The sharp centre (DraftKings' or The Odds API's, as price.py read it) and its
+-- spread when the tip was first told. The line's last pricing before kickoff
+-- (bpoints.priced.mu) is the close: did the sharp line move our way after the
+-- tip? That tests the edge on far fewer tips than wins and losses do.
+ALTER TABLE bpoints.advice ADD COLUMN IF NOT EXISTS first_mu     NUMERIC;
+ALTER TABLE bpoints.advice ADD COLUMN IF NOT EXISTS first_sd     NUMERIC;
+ALTER TABLE bpoints.advice ADD COLUMN IF NOT EXISTS first_centre TEXT;
 
 -- The reference centre a line was priced on: DraftKings' line from ESPN for
 -- the American leagues (a much sharper market than Betano's on them).
