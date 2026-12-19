@@ -38,7 +38,13 @@ from bpoints import db
 EDGE = 0.06
 MIN_ODDS, MAX_ODDS = 1.40, 3.50
 BLEND = 0.75
-PERIODS = ["ft", "h1"]
+# Full games only (from 18 Dec 2026). A first half's centre is a fixed share of
+# DraftKings' full-game line (price.py H1_SHARE); Pinnacle's own first-half close,
+# on 48 NBA first-half tips, sat 0.7 points from Betano's/SazkaBet's first-half
+# line and 3.0 from ours (it differs from 50.2% of its own full-game total by
+# 2.95), and priced the tips at -2%. The first-half "edges" were the share's
+# error, not the bookmakers'.
+PERIODS = ["ft"]
 # No full-game tips in these leagues (from 27 Nov 2026). For the NCAA, DraftKings'
 # line is no sharper than Betano's - over 204 full games its close missed the
 # total by 13.45 points on average, Betano's own centre by 13.40 - and the model
@@ -53,8 +59,12 @@ NO_FT_LEAGUES = ["ncaam", "ncaaw"]   # ncaaw: full games lost ~10u on ~44 (price
 # NCAA women: off 16 Dec 2026. On 1,368 settled lines its chances scored worse
 # than Betano's own no-vig ones (log loss 0.709 vs 0.692) and its tips went 4 of 11;
 # still priced, so it can be judged again.
-LEAGUES = ["nba", "ncaam", "wnba",
-           "euroleague", "nbl"]      # centred on The Odds API's line (oddsapi_lines.py)
+# From 18 Dec 2026 the NBA alone: NCAA men have no full-game tips (above), and
+# Pinnacle priced the European books within a point of its own line (56 games), so
+# the EuroLeague and NBL lines centred on The Odds API (oddsapi_lines.py) are
+# priced but not tipped. WNBA (full games against DraftKings, like the NBA) can
+# come back in May.
+LEAGUES = ["nba"]
 SHARP_CENTRES = ["draftkings", "oddsapi"]
 
 
