@@ -52,7 +52,15 @@ PERIODS = ["ft"]
 # so an NCAA full-game "edge" is noise. Its full-game tips: 4 won of 13.
 # NBA full games are where the model does beat Betano (64-86 games), so their
 # overs are back (off 26 Nov 2026 on 1 won of 6).
-NO_FT_LEAGUES = ["ncaam", "ncaaw"]   # ncaaw: full games lost ~10u on ~44 (price.py)
+NO_FT_LEAGUES = ["ncaaw"]   # ncaaw: full games lost ~10u on ~44 (price.py)
+# NCAA men's full-game totals back from 20 Dec 2026 (paper), main lines only.
+# Pinnacle's close on 51 past full-game total candidates sat 0.7 points from our
+# (DraftKings) centre and 3.1 from the bookmaker's - the books were off the sharp
+# market, not us. Most of those candidates were alternative lines at ~2.70, whose
+# value rests on the spread around the centre, which Pinnacle cannot confirm; the
+# ones at 2.20 or less won 54 of 84 lines (32 games). Team points stay off: there
+# Pinnacle sat only halfway between us and the book.
+NCAAM_FT = {"market": "total", "max_odds": 2.20}
 # Only where the centre is a sharp line - DraftKings' (ESPN), or for the EuroLeague
 # Pinnacle's or the European books' median (The Odds API). Lines centred on the
 # bookmaker's own ladder are priced and settled (the admin page) but not tipped.
@@ -63,8 +71,8 @@ NO_FT_LEAGUES = ["ncaam", "ncaaw"]   # ncaaw: full games lost ~10u on ~44 (price
 # Pinnacle priced the European books within a point of its own line (56 games), so
 # the EuroLeague and NBL lines centred on The Odds API (oddsapi_lines.py) are
 # priced but not tipped. WNBA (full games against DraftKings, like the NBA) can
-# come back in May.
-LEAGUES = ["nba"]
+# come back in May. NCAA men: full-game totals from 20 Dec (NCAAM_FT above).
+LEAGUES = ["nba", "ncaam"]
 SHARP_CENTRES = ["draftkings", "oddsapi"]
 
 
@@ -127,6 +135,9 @@ def main():
             if not (MIN_ODDS <= price <= MAX_ODDS):
                 continue
             if period == "ft" and game.split(":")[0] in NO_FT_LEAGUES:
+                continue
+            if period == "ft" and game.split(":")[0] == "ncaam" and (
+                    market != NCAAM_FT["market"] or price > NCAAM_FT["max_odds"]):
                 continue
             p = BLEND * p_raw + (1 - BLEND) * p_book
             edge = p * price - 1
