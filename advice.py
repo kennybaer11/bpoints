@@ -95,8 +95,11 @@ def stake(p: float, odds: float) -> int:
 
 # Lines from a scrape (chance_pipeline.py twice a day, or chance_import.py) are only as
 # fresh as that scrape: older than this, they are not tipped (and a tip on them
-# is withdrawn). Betano's are read on every run, so they have no limit here.
-MAX_AGE = {"chance": "6 hours",   # scraped at 15:00 and 21:00: covers each evening
+# is withdrawn). Betano is read every 10 minutes, but only from the PC at home: while
+# that sleeps the server keeps pricing its last lines. On 22 Dec 2026 a 15:42 price of
+# 2.47 (Golden State under 110.5) was still a "+25%" tip at 01:50, DraftKings having moved.
+MAX_AGE = {"betano": "1 hour",
+           "chance": "6 hours",   # scraped at 15:00 and 21:00: covers each evening
            "fortuna": "6 hours",  # the same (fortuna_pipeline.py)
            "sazka": "3 hours"}    # read every run; older means the reads stopped
 
