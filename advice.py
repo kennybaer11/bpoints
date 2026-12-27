@@ -12,6 +12,8 @@ The rules, as for the tennis and CS2 tips:
     model AND some room against the market;
   - a tip needs EDGE (+6%) on that blended chance, odds between MIN_ODDS and
     MAX_ODDS, and a price on both sides of the line (to take the margin out);
+  - none at a bookmaker whose own line moved away from the sharp one in the last
+    hour (HOLD): it has often seen team news that DraftKings has yet to price;
   - at most one tip per game and period (whole game, first half): the line
     with the best blended edge among the total and both teams' points, at
     whichever bookmaker (Betano, Chance, SazkaBet, Fortuna) has it - a ladder's lines, a total
@@ -103,6 +105,31 @@ MAX_AGE = {"betano": "1 hour",
            "fortuna": "6 hours",  # the same (fortuna_pipeline.py)
            "sazka": "3 hours"}    # read every run; older means the reads stopped
 
+# A bookmaker whose own line has just moved AWAY from the sharp one has usually
+# seen team news first: on 26 Dec 2026 Betano cut Oklahoma City from 107.5 to about
+# 101 points as their star was ruled out, ESPN's DraftKings line still said 107, and
+# the "+32%" went to Telegram the same minute; DraftKings then moved to 101 too. So
+# its tips wait HOLD: DraftKings follows and the edge is gone, or it stays and the
+# tip goes out then. A bookmaker moving towards the sharp line, or standing still
+# while that moves, is not held. The gaps are measured from today's sharp line, so
+# only the bookmaker's own movement counts. HOLD is a judgement, not a measurement.
+HOLD = "60 minutes"
+HOLD_MOVE = 1.5     # points
+HELD = """
+    WITH now_at AS (
+        SELECT DISTINCT p.bookmaker, p.event_id, p.market, p.period, p.team, p.mu_book, p.mu_ref
+          FROM bpoints.priced p JOIN bpoints.bk_event e USING (bookmaker, event_id)
+         WHERE e.kickoff > now() AND p.period = 'ft'
+           AND p.mu_book IS NOT NULL AND p.mu_ref IS NOT NULL)
+    SELECT DISTINCT n.bookmaker, n.event_id
+      FROM now_at n JOIN bpoints.book_centre c USING (bookmaker, event_id, market, period, team)
+     WHERE abs(n.mu_book - n.mu_ref) >= abs(c.mu_book - n.mu_ref) + %(move)s
+       -- where the ladder stood during the last HOLD: every move in it, and the one before
+       AND c.at >= coalesce((SELECT max(b.at) FROM bpoints.book_centre b
+                              WHERE (b.bookmaker, b.event_id, b.market, b.period, b.team)
+                                  = (c.bookmaker, c.event_id, c.market, c.period, c.team)
+                                AND b.at <= now() - %(hold)s::interval), '-infinity')"""
+
 CANDIDATES = """
     SELECT p.bookmaker, p.event_id, e.kickoff, e.league, e.team1, e.team2,
            coalesce(e.our_league || ':' || e.game_id, p.bookmaker || ':' || p.event_id),
@@ -131,9 +158,12 @@ def main():
                         WHERE (a.placed OR a.told_at IS NOT NULL) AND a.backed AND a.kickoff > now()""")
         placed = set(cur.fetchall())
         cur.execute(CANDIDATES, (PERIODS, LEAGUES, SHARP_CENTRES, json.dumps(MAX_AGE)))
+        candidates = cur.fetchall()
+        cur.execute(HELD, {"move": HOLD_MOVE, "hold": HOLD})
+        held, waiting = set(cur.fetchall()), set()
         best, events = {}, {}
         for (bk, ev, kickoff, league, t1, t2, game, market, period, team, side, line, price,
-             p_raw, p_book) in cur.fetchall():
+             p_raw, p_book) in candidates:
             events[(bk, ev)] = (kickoff, league, t1, t2)
             if not (MIN_ODDS <= price <= MAX_ODDS):
                 continue
@@ -152,6 +182,9 @@ def main():
             # game is the results feed's (Betano and Chance both pair to it).
             k = (game, period)
             if k in placed:
+                continue
+            if (bk, ev) in held:
+                waiting.add(f"{bk} {t1} - {t2}")
                 continue
             if k not in best or edge > best[k]["edge"]:
                 best[k] = {"bk": bk, "ev": ev, "market": market, "period": period, "team": team,
@@ -200,6 +233,8 @@ def main():
                AND a.kickoff > now() AND a.kickoff <> e.kickoff""")
         moved = cur.rowcount
     print(f"{len(best)} tips on {len(by_match)} games, {withdrawn} withdrawn, {moved} start times moved")
+    if waiting:
+        print(f"held, the bookmaker has just moved away from the sharp line: {'; '.join(sorted(waiting))}")
     return 0
 
 

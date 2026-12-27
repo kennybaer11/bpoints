@@ -181,6 +181,21 @@ ALTER TABLE bpoints.priced ADD COLUMN IF NOT EXISTS centre_from TEXT;   -- draft
 -- (the European games: Pinnacle's line, else the median of the European books).
 ALTER TABLE bpoints.game ADD COLUMN IF NOT EXISTS close_from TEXT;
 
+-- Where each bookmaker's own full-game ladder was centred, a row each time it
+-- moved (price.py --store; bpoints.priced keeps only the latest). advice.py holds
+-- a tip while a bookmaker has just moved away from the sharp line. Kept 3 days.
+CREATE TABLE IF NOT EXISTS bpoints.book_centre (
+  bookmaker   TEXT        NOT NULL,
+  event_id    TEXT        NOT NULL,
+  market      TEXT        NOT NULL,
+  period      TEXT        NOT NULL,
+  team        INTEGER     NOT NULL,
+  at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  mu_book     NUMERIC     NOT NULL,
+  mu_ref      NUMERIC,                 -- the sharp centre at that moment
+  PRIMARY KEY (bookmaker, event_id, market, period, team, at)
+);
+
 CREATE OR REPLACE FUNCTION bpoints.advice_locked() RETURNS trigger AS $$
 BEGIN
   IF OLD.kickoff <= now() AND

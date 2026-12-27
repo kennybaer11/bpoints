@@ -209,6 +209,22 @@ def price_event(st: State, share: float, game: dict, swapped: bool, odds: list[d
     return out
 
 
+# Each full-game ladder's centre as it moves, for advice.py's hold. Under a
+# quarter of a point is the ladder's rounding, not a move.
+STORE_CENTRES = """
+    INSERT INTO bpoints.book_centre (bookmaker, event_id, market, period, team, mu_book, mu_ref)
+    SELECT DISTINCT ON (p.bookmaker, p.event_id, p.market, p.period, p.team)
+           p.bookmaker, p.event_id, p.market, p.period, p.team, p.mu_book, p.mu_ref
+      FROM bpoints.priced p JOIN bpoints.bk_event e USING (bookmaker, event_id)
+      LEFT JOIN LATERAL (SELECT c.mu_book FROM bpoints.book_centre c
+                          WHERE (c.bookmaker, c.event_id, c.market, c.period, c.team)
+                              = (p.bookmaker, p.event_id, p.market, p.period, p.team)
+                          ORDER BY c.at DESC LIMIT 1) was ON true
+     WHERE e.kickoff > now() AND p.period = 'ft' AND p.mu_book IS NOT NULL
+       AND (was.mu_book IS NULL OR abs(was.mu_book - p.mu_book) >= 0.25)
+    ON CONFLICT DO NOTHING"""
+
+
 COLS = ["market", "period", "team", "side", "line", "price", "other_price", "p_model", "p_book",
         "edge", "mu", "sd", "mu_model", "mu_book", "mu_ref", "centre_from"]
 
@@ -264,6 +280,8 @@ def main():
                                           priced_at = now()""",
                         [[e["bookmaker"], e["event_id"]] + [r[c] for c in COLS] for r in rows])
         if args.store:
+            cur.execute(STORE_CENTRES)
+            cur.execute("DELETE FROM bpoints.book_centre WHERE at < now() - interval '3 days'")
             conn.commit()
     log.info("%d lines priced%s", n_lines, " and stored" if args.store else "")
     shown.sort(key=lambda x: -x[0])
