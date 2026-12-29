@@ -1,4 +1,4 @@
-"""Read a tip's game again before Telegram announces it, when its price is old.
+"""Read a tip's game again when its price is old, before it is announced or counted.
 
     python recheck.py             # re-read the stale tips' games, re-price, re-advise
     python recheck.py --dry-run   # which games it would read; no jobs, no credits
@@ -11,6 +11,11 @@ notify.py only announces a tip whose game was read in the last FRESH, so such
 a tip waits here first: its game's page is read again (a credit), priced and
 advised on what the bookmaker shows now, and notify.py then announces it if it
 still clears its bar, at today's odds.
+
+Tips under notify.py's bar are read again too: they are never announced, but
+they count in the paper record (Dartmouth v Stonehill, 29 Dec 2026: Chance's
+2.12 read at 15:13, tipped at 19:45 and won, never checked). Such a tip is read
+again every FRESH until its game starts.
 """
 
 import argparse
@@ -25,6 +30,7 @@ from psycopg.rows import dict_row
 log = logging.getLogger("recheck")
 
 FRESH = "1 hour"          # notify.py's bar for a price fresh enough to send
+CUTOFF = "5 minutes"      # a read, price and advice take a minute or so
 MAX_GAMES = 10            # credits per run, at most
 MIN_CREDITS = 500         # kept for posession's football and tennis odds
 
@@ -33,7 +39,7 @@ STALE = f"""
       FROM bpoints.advice a JOIN bpoints.bk_event e USING (bookmaker, event_id)
      WHERE a.backed AND a.told_at IS NULL AND a.edge >= %s
        AND a.bookmaker IN ('chance', 'fortuna')
-       AND a.kickoff > now() + interval '15 minutes'
+       AND a.kickoff > now() + interval '{CUTOFF}'
        AND e.last_seen < now() - interval '{FRESH}'
      ORDER BY e.kickoff
      LIMIT {MAX_GAMES}"""
@@ -46,10 +52,10 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     load_dotenv(".env")
     from bpoints import db
-    from notify import ANNOUNCE_EDGE
+    from advice import EDGE
 
     with db.open_conn(row_factory=dict_row) as conn:
-        stale = conn.execute(STALE, (ANNOUNCE_EDGE,)).fetchall()
+        stale = conn.execute(STALE, (EDGE,)).fetchall()
     if not stale:
         log.info("no tip waiting on an old price")
         return 0
