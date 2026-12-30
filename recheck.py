@@ -1,4 +1,4 @@
-"""Read a tip's game again when its price is old, before it is announced or counted.
+"""Read a tip's game again when its price is old, before it is announced or kept.
 
     python recheck.py             # re-read the stale tips' games, re-price, re-advise
     python recheck.py --dry-run   # which games it would read; no jobs, no credits
@@ -12,8 +12,8 @@ a tip waits here first: its game's page is read again (a credit), priced and
 advised on what the bookmaker shows now, and notify.py then announces it if it
 still clears its bar, at today's odds.
 
-Tips under notify.py's bar are read again too: they are never announced, but
-they count in the paper record (Dartmouth v Stonehill, 29 Dec 2026: Chance's
+Tips under notify.py's bar are read again too: they are never announced and the
+record does not count them, but the site lists them (Dartmouth v Stonehill, 29 Dec 2026: Chance's
 2.12 read at 15:13, tipped at 19:45 and won, never checked). Such a tip is read
 again every FRESH until its game starts.
 """

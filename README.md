@@ -105,8 +105,8 @@ line moved, and the old price looks like value - is read again first
 only if it still clears +8% at the price the bookmaker shows now. On 28 Nov
 2026 Chance's 2.29 on Bulls under 115.5, read at 15:04 and tipped at 20:34,
 was 1.85 by the time it was read again. Tips at +6-8% are read again too, up to
-5 minutes before the start: they are not announced, but the paper record counts
-them.
+5 minutes before the start: they are not announced and not in the record, but
+the site lists them.
 
 Tip rules (`advice.py`): the model's chance blended 3:1 with Betano's own
 (margin out), +6% value or more, odds 1.40-3.50, a price on both sides of the
